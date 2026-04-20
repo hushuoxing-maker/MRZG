@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+
+<title>古月智能体AI｜毛绒IP提示词生成器</title>
+<meta name="description" content="毛绒风格IP三视图提示词生成工具，一键生成10组可用于即梦AI的高质量提示词">
+
+<style>
+body{
+  font-family:"Microsoft YaHei";
+  background: linear-gradient(135deg,#0a0a0a,#1a1a2e);
+  color:#fff;
+  margin:0;
+}
+
+.header{
+  padding:15px 30px;
+  background:rgba(255,255,255,0.05);
+  font-size:18px;
+  font-weight:bold;
+}
+
+.container{
+  padding:30px;
+}
+
+.input-box{
+  background:rgba(255,255,255,0.05);
+  padding:20px;
+  border-radius:12px;
+  margin-bottom:20px;
+}
+
+input{
+  width:260px;
+  padding:12px;
+  margin:5px;
+  border:none;
+  border-radius:8px;
+  background:#111;
+  color:#fff;
+}
+
+button{
+  padding:12px 18px;
+  border:none;
+  border-radius:8px;
+  background: linear-gradient(135deg,#00f0ff,#8a2be2);
+  color:#fff;
+  cursor:pointer;
+  margin:5px;
+}
+
+button:hover{
+  opacity:0.85;
+}
+
+.card{
+  background:rgba(255,255,255,0.05);
+  padding:15px;
+  border-radius:12px;
+  margin-bottom:15px;
+  position:relative;
+}
+
+.copy{
+  position:absolute;
+  right:10px;
+  top:10px;
+  background:#222;
+  padding:5px 10px;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:12px;
+}
+
+.copy:hover{
+  background:#444;
+}
+
+textarea{
+  width:100%;
+  height:260px;
+  background:#0f0f0f;
+  color:#00f0ff;
+  border:none;
+  padding:10px;
+  border-radius:8px;
+  margin-top:10px;
+  font-size:12px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">古月智能体AI｜毛绒IP提示词生成器</div>
+
+<div class="container">
+
+<div class="input-box">
+  <input id="name" placeholder="IP名称（必填）">
+  <input id="industry" placeholder="行业属性（必填）">
+  <input id="trait" placeholder="角色/性格关键词（必填）">
+
+  <br>
+
+  <button onclick="generate()">生成10组提示词</button>
+  <button onclick="copyAll()">一键复制全部</button>
+</div>
+
+<div id="output"></div>
+
+</div>
+
+<script>
+
+/* ========= 变体库 ========= */
+
+const 配色库 = [
+"奶油白+浅粉","暖米色系","蜜桃粉渐变","浅咖啡+奶白",
+"雾蓝+奶灰","抹茶奶绿","樱花粉系","柔光浅黄"
+];
+
+const 性格库 = [
+"温柔治愈","呆萌可爱","害羞胆小","活泼好动",
+"陪伴型","小暖心","甜系软萌","轻社恐"
+];
+
+const 细节库 = [
+"毛绒分层结构","脸颊加厚绒毛","耳朵蓬松外翻",
+"手脚软垫结构","绒毛边缘柔焦过渡",
+"毛流方向自然变化"
+];
+
+function random(arr){
+  return arr[Math.floor(Math.random()*arr.length)];
+}
+
+/* ========= 核心Prompt ========= */
+
+function buildPrompt(name, industry, trait, color, detail){
+
+return `毛绒风格IP形象设计，${name}，融合${industry}行业属性与${trait}性格设定，
+整体为治愈系毛绒Q版IP，强调柔软、蓬松、温暖与陪伴感，
+
+材质表现：
+真实毛绒织物质感，整体软绒覆盖结构，
+毛发蓬松扎开，边缘柔焦处理，头部与脸颊强化绒毛厚度，
+
+配色系统：
+${color}，低饱和柔和暖色系，
+
+三排三视图构图（严格一致）：
+第一排：高质量毛绒风格彩色三视图（正面、侧面、背面）
+第二排：彩色矢量插画/扁平风三视图（正面、侧面、背面）
+第三排：黑白线稿三视图（正面、侧面、背面），结构完全一致
+
+角色设定：
+Q版比例1:2.5，无尖锐角设计，整体圆润柔和，
+大眼睛微水光，粉色腮红，
+局部（耳朵/头顶）强化绒毛凸起，
+
+情绪表达：
+治愈、陪伴、童话感、温暖情绪，
+
+细节强化：
+${detail}，
+
+画面要求：
+背景纯色或轻纹理，构图干净统一，突出IP主体，
+
+输出要求：
+8K高清，商业级画质，适用于儿童IP、文创、盲盒潮玩、品牌吉祥物`;
+}
+
+/* ========= 生成逻辑 ========= */
+
+let allText = "";
+
+function generate(){
+
+  let name = document.getElementById("name").value.trim();
+  let industry = document.getElementById("industry").value.trim();
+  let trait = document.getElementById("trait").value.trim();
+
+  if(!name || !industry || !trait){
+    alert("请填写完整信息");
+    return;
+  }
+
+  let html = "";
+  allText = "";
+
+  for(let i=1;i<=10;i++){
+
+    let prompt = buildPrompt(
+      name,
+      industry,
+      trait,
+      random(配色库),
+      random(细节库)
+    );
+
+    let text = `【第${i}组】\n${prompt}`;
+
+    allText += text + "\n\n";
+
+    html += `
+    <div class="card">
+      <div class="copy" onclick="copyOne(this)">复制</div>
+      <b>第${i}组</b>
+      <textarea>${text}</textarea>
+    </div>
+    `;
+  }
+
+  document.getElementById("output").innerHTML = html;
+}
+
+/* ========= 复制功能 ========= */
+
+function copyOne(btn){
+  let text = btn.parentElement.querySelector("textarea").value;
+
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.innerText="已复制";
+    setTimeout(()=>btn.innerText="复制",1000);
+  });
+}
+
+function copyAll(){
+  if(!allText){
+    alert("请先生成提示词");
+    return;
+  }
+
+  navigator.clipboard.writeText(allText).then(()=>{
+    alert("已复制全部提示词");
+  });
+}
+
+</script>
+
+</body>
+</html>
